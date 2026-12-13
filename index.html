@@ -14,6 +14,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
 h1,h2{font-weight:800;line-height:1.05;margin:0;letter-spacing:-.02em}h2{font-size:22px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+@media(max-width:600px){.wrap{padding:0 12px}.box{padding:16px!important;border-radius:16px!important}h2{font-size:19px}}
 input,select,button{font:inherit;font-size:16px;color:inherit}
 input,select{background:var(--field);border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-height:44px}
 input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid color-mix(in srgb,var(--red2) 45%,transparent);outline-offset:1px;border-color:var(--red2)}
@@ -28,13 +29,14 @@ button.pri{background:var(--red2);border-color:var(--red2);color:#fff}button.pri
 <body>
 
 <style>
-header{background:linear-gradient(120deg,#8e0b21,#c8102e 55%,#e0233f);color:#fff;padding:30px 0 26px}
-.hd{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
-header h1{font-size:clamp(32px,5vw,46px)}
-.meta{color:#ffe1e5;font-size:15px;margin-top:8px}
-.save{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-#status{font-size:14px;color:#ffe1e5}
-#status.dirty{background:#fff;color:#a00d25;padding:4px 12px;border-radius:999px;font-weight:700}
+header{background:linear-gradient(120deg,#8e0b21,#c8102e 55%,#e0233f);color:#fff;padding:18px 0 16px}
+.hd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center}
+header h1{font-size:clamp(22px,3.6vw,32px)}
+.meta{color:#ffe1e5;font-size:14px;margin-top:4px;line-height:1.4}
+.save{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+#status{font-size:12.5px;color:#ffe1e5;white-space:nowrap}
+#status.dirty{background:#fff;color:#a00d25;padding:2px 10px;border-radius:999px;font-weight:700}
+#saveBtn{min-width:96px}
 header button.pri{background:#fff;color:#a00d25;border-color:#fff}header button.pri:hover{background:#ffe1e5}
 </style>
 <header><div class="wrap hd">
@@ -43,8 +45,8 @@ header button.pri{background:#fff;color:#a00d25;border-color:#fff}header button.
     <div class="meta" id="meta">Fundamentals of Business Analytics · IT-BA-3101 · First Semester, AY 2025-2026 · Mr. Joshua C. Abella</div>
   </div>
   <div class="save">
-    <span id="status">All changes saved</span>
     <button id="saveBtn" class="pri" type="button">Save</button>
+    <span id="status">All changes saved</span>
   </div>
 </div></header>
 
@@ -60,10 +62,10 @@ nav.tabs a:focus-visible{outline:3px solid var(--red2)}
   <a href="#grading" id="tabSet">Weights &amp; grading</a>
 </div></nav>
 <style>
-.cbar{padding:18px 0 0}
+.cbar{padding:16px 0 0}
 .cbar .lbl{font-size:13px;font-weight:700;color:var(--mute);margin-bottom:8px}
 .chips{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 6px}
-.chip{flex:none;display:grid;text-align:left;gap:0;min-height:56px;padding:8px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:500;line-height:1.3}
+.chip{flex:none;display:grid;text-align:left;gap:0;min-height:52px;padding:6px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:500;line-height:1.3}
 .chip b{font-size:15px}.chip small{font-size:12.5px;color:var(--mute)}
 .chip[aria-pressed=true]{background:var(--red2);border-color:var(--red2);color:#fff}.chip[aria-pressed=true] small{color:#ffe1e5}
 .chip.addc{border-style:dashed;color:var(--red2);font-weight:700;display:flex;align-items:center}
@@ -92,16 +94,17 @@ nav.tabs a:focus-visible{outline:3px solid var(--red2)}
 <div id="vBook">
 
 <style>
-.add{padding:24px 0 0}
-.add form{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr) auto;gap:10px;align-items:end;margin-top:14px}
+.add{padding:14px 0 0}
+.add .ahd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.add form{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) auto;gap:10px;align-items:end;margin-top:10px}
 .add label{display:grid;gap:4px;font-size:14px;font-weight:600}
 .add .hint{font-size:13px;color:var(--mute);margin-top:8px}
-#formMsg{font-size:14px;margin-top:6px;min-height:20px}
+#formMsg{font-size:14px;margin-top:6px}#formMsg:empty{display:none}
 #formMsg.err{color:var(--bad)}
-.add details{margin-top:10px}
+.add details{margin-top:6px}
 .add summary{cursor:pointer;font-size:15px;font-weight:600;min-height:32px}
 .add textarea{width:100%;min-height:120px;font:15px/1.4 inherit;background:var(--field);color:inherit;border:1px solid var(--line);border-radius:4px;padding:10px;margin:8px 0}
-@media(max-width:640px){.add form{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.add form{grid-template-columns:minmax(0,110px) minmax(0,1fr)}.add form button{grid-column:1/-1}}
 </style>
 <section class="add"><div class="wrap"><div class="box" style="border-top:4px solid var(--red2)">
   <h2>Add a student</h2>
@@ -120,24 +123,44 @@ nav.tabs a:focus-visible{outline:3px solid var(--red2)}
 </div></div></section>
 
 <style>
-.book{padding:26px 0 10px}
-.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
-.bar .tools{display:flex;gap:8px;flex-wrap:wrap}
-#q{width:240px}
+.book{padding:14px 0 6px}
+.bar{display:grid;gap:12px;margin-bottom:14px}
+.bar .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#q{flex:1 1 220px;padding-left:38px;background:var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%23999' stroke-width='2'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='m13 13 4 4'/%3E%3C/svg%3E") no-repeat 12px center}
+.menu{position:relative}
+.menu summary{list-style:none;display:flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-weight:600;cursor:pointer}
+.menu summary::-webkit-details-marker{display:none}
+.menu[open] summary{border-color:var(--red2)}
+.menu .pop{position:absolute;right:0;top:calc(100% + 6px);z-index:6;display:grid;gap:4px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh);min-width:190px}
+.menu .pop button{border:0;border-radius:10px;text-align:left;justify-content:flex-start}
+.menu .pop button:hover{background:var(--soft)}
 table{border-collapse:collapse;width:100%;font-size:15px}
-th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;white-space:nowrap}
-th{font-weight:700;font-size:12.5px;vertical-align:bottom;background:var(--soft);color:var(--ink)}
-thead tr th:first-child{border-radius:10px 0 0 10px}thead tr th:last-child{border-radius:0 10px 10px 0}
-tbody tr:hover td{background:color-mix(in srgb,var(--soft) 45%,transparent)}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;white-space:nowrap;background:var(--card)}
+th{font-weight:700;font-size:12.5px;vertical-align:bottom;background:var(--soft);color:var(--ink);white-space:normal;line-height:1.25}
+th.tk{min-width:84px;max-width:120px}
+.c1,.c2{position:sticky;z-index:1}.c1{left:0;width:36px;min-width:36px;color:var(--mute)}.c2{left:36px;box-shadow:6px 0 6px -6px rgb(0 0 0/.18)}
+th.c1,th.c2{z-index:2}
+td.c2{white-space:normal;min-width:170px;max-width:240px;line-height:1.3}
+td.c2 b{display:block;font-weight:600;font-size:14.5px}td.c2 small{color:var(--mute);font-size:12.5px;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12.5px;font-weight:700}
+.pill.rm-p{background:color-mix(in srgb,var(--ok) 14%,transparent)}.pill.rm-f{background:color-mix(in srgb,var(--bad) 14%,transparent)}.pill.rm-c{background:var(--plane)}
+.scroll.tw{border:1px solid var(--line);border-radius:12px}
+.tw th{background:var(--soft)}
+@media(max-width:600px){td.c2{min-width:130px;max-width:150px}table{font-size:14px}}
+tbody tr:hover td{background:color-mix(in srgb,var(--soft) 50%,var(--card))}
+tbody tr:last-child td{border-bottom:0}
 th small{display:block;font-weight:400;color:var(--mute)}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
-td input.sc{width:78px;text-align:right;min-height:38px;padding:6px 8px}
+td input.sc{width:72px;text-align:right;min-height:38px;padding:6px 8px}
 td input.sc.bad{border-color:var(--bad);color:var(--bad)}
 td select{min-height:38px;padding:4px 6px}
 td.gpe{font-weight:700}
-td.gpe.hi{background:var(--red2);color:#fff;border-radius:8px}
+td.gpe,th.gpe{position:sticky;right:0;z-index:1;min-width:58px;box-shadow:-6px 0 6px -6px rgb(0 0 0/.18)}th.gpe{z-index:2}
+td.gpe.hi{color:var(--red2)}
+.inc{font-size:11px!important}
 .rm-p{color:var(--ok)}.rm-f{color:var(--bad)}.rm-c{color:var(--mute)}
 .del{border:0;background:transparent;min-height:38px;padding:0 10px;color:var(--mute)}
+.x{width:38px;padding:0;font-size:20px;line-height:1}
 .del:hover{color:var(--bad)}
 .nm{white-space:normal;min-width:200px}
 .empty{padding:30px 0;color:var(--mute)}
@@ -149,16 +172,18 @@ td.gpe.hi{background:var(--red2);color:#fff;border-radius:8px}
     <div class="tools">
       <input id="q" type="search" placeholder="Search name or SR code" aria-label="Search">
       <button id="sortBtn" type="button">Sort A–Z</button>
-      <button id="csvBtn" type="button">Download CSV</button>
-      <button id="copyBtn" type="button">Copy for Excel</button>
+      <details class="menu"><summary>Export ▾</summary><div class="pop">
+        <button id="csvBtn" type="button">Download CSV</button>
+        <button id="copyBtn" type="button">Copy for Excel</button>
+      </div></details>
     </div>
   </div>
-  <div class="scroll"><table id="tbl"><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
+  <div class="scroll tw"><table id="tbl"><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
   <div id="emptyMsg" class="empty" hidden>No students yet. Add one above, or paste your class list from Excel.</div>
 </div></div></section>
 
 <style>
-.perf{padding:22px 0 40px}
+.perf{padding:14px 0 40px}
 .pgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;margin-top:16px}
 .big{display:flex;gap:28px;flex-wrap:wrap;margin-top:16px}
 .big{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.big div{font-size:14px;color:var(--mute);background:var(--soft);border-radius:14px;padding:14px 16px}.big b{display:block;font-size:38px;font-weight:800;color:var(--red2);line-height:1.1}
@@ -187,6 +212,17 @@ td.gpe.hi{background:var(--red2);color:#fff;border-radius:8px}
 .set h3{font-size:20px;font-weight:600;margin:0 0 4px}
 .set .sub{font-size:14px;color:var(--mute);margin:0 0 14px;max-width:70ch}
 .set table{max-width:820px}
+.tlist{max-width:820px}
+.trow{display:grid;grid-template-columns:44px minmax(0,1fr) 110px 110px 84px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.trow.thd{font-size:12.5px;font-weight:700;color:var(--mute);padding:4px 0}
+.trow input{width:100%}.trow .num{width:100%!important}
+.trow .lab{font-weight:700;color:var(--red2)}
+.trow label{display:none}
+@media(max-width:600px){.trow.thd{display:none}.trow{grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) auto;grid-template-areas:"lab name name del" ". w m m"}
+.trow .lab{grid-area:lab}.trow .nm2{grid-area:name}.trow .w{grid-area:w}.trow .m{grid-area:m}.trow .del{grid-area:del}
+.trow label{display:grid;font-size:12.5px!important;color:var(--mute)}}
+.set .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))}
+@media(max-width:600px){.set .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .set td input,.set td select{width:100%;min-height:40px}
 .set td input.num,.set input.num{width:110px;text-align:right}
 .set .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;max-width:820px}
@@ -196,11 +232,14 @@ td.gpe.hi{background:var(--red2);color:#fff;border-radius:8px}
 .wbar{display:flex;height:38px;max-width:820px;margin:14px 0 6px;border-radius:12px;overflow:hidden;background:var(--plane)}
 .wbar div{display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;overflow:hidden;white-space:nowrap;border-right:2px solid var(--card)}
 .wbar div:last-child{border-right:0}
+.wleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin-bottom:8px}.wleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
 .wbar .w0{background:#a00d25;color:#fff}.wbar .w1{background:#e0233f;color:#fff}.wbar .w2{background:#f27d8e;color:#2a0a0f}.wbar .w3{background:#f9c3cb;color:#2a0a0f}
 .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
 .prev{font-size:14px;margin-top:12px;max-width:820px}
 .prev span{display:inline-block;margin:0 14px 4px 0;font-variant-numeric:tabular-nums}
 #scaleMsg{font-size:14px;color:var(--bad)}
+#scaleBody td{padding:5px 4px}#scaleBody input.num{width:84px!important}#scaleBody input[data-s=gpe]{width:84px!important}
+@media(max-width:600px){#scaleBody input.num,#scaleBody input[data-s=gpe]{width:64px!important;padding:6px}#scaleBody select{font-size:14px;padding:6px 2px;width:auto;max-width:120px}#scaleBody .del{padding:0 6px}.set table th:nth-child(2):not(:last-child),#scaleBody td:nth-child(2){display:none}}
 </style>
 <section class="set"><div class="wrap">
 
@@ -214,8 +253,8 @@ td.gpe.hi{background:var(--red2);color:#fff;border-radius:8px}
   <div class="card">
     <h3>Assessment tasks &amp; weights</h3>
     <p class="sub">Set each task's share of the final grade and its total raw score. The weights must add up to 100%.</p>
-    <div class="wbar" id="wBar" aria-hidden="true"></div>
-    <div class="scroll"><table><thead><tr><th>Label</th><th>Assessment task</th><th class="n">Weight (%)</th><th class="n">Raw marks</th><th></th></tr></thead><tbody id="taskBody"></tbody></table></div>
+    <div class="wbar" id="wBar" aria-hidden="true"></div><div class="wleg" id="wLeg"></div>
+    <div class="tlist"><div class="trow thd" aria-hidden="true"><span>Label</span><span>Assessment task</span><span>Weight (%)</span><span>Raw marks</span><span></span></div><div id="taskBody"></div></div>
     <div class="acts"><span>Total weight: <span id="wSum"></span></span><button id="addTask" type="button">Add task</button></div>
   </div>
 
@@ -287,22 +326,24 @@ function calc(st){
 
 /* ---- head ---- */
 function renderHead(){
-  $('thead').innerHTML='<tr><th class="n">No.</th><th>SR Code</th><th>Name</th>'+
-    S.tasks.map(t=>`<th class="n">${esc(t.name)}<small>/${esc(t.max)} · ${esc(t.weight)}%</small></th>`).join('')+
-    '<th>INC / DRP</th><th class="n">FG</th><th class="n">GPE</th><th>Remarks</th><th></th></tr>';
+  $('thead').innerHTML='<tr><th class="n c1">#</th><th class="c2">Student</th>'+
+    S.tasks.map(t=>`<th class="n tk">${esc(t.name)}<small>/${esc(t.max)} · ${esc(t.weight)}%</small></th>`).join('')+
+    '<th>INC / DRP</th><th class="n">FG</th><th>Remarks</th><th><span hidden>Remove</span></th><th class="n gpe">GPE</th></tr>';
 }
 /* ---- rows ---- */
 function rowHTML(st,i){
   const c=calc(st);
-  return `<tr data-id="${esc(st.id)}"><td class="n">${i+1}</td><td>${esc(st.sr)}</td><td class="nm">${esc(st.name)}</td>`+
+  return `<tr data-id="${esc(st.id)}"><td class="n c1">${i+1}</td><td class="c2"><b>${esc(st.name)}</b><small>${esc(st.sr)}</small></td>`+
    S.tasks.map(t=>{const v=st.scores[t.id]??'';const bad=v!==''&&(Number(v)<0||Number(v)>t.max);
      return `<td><input class="sc${bad?' bad':''}" data-t="${esc(t.id)}" type="number" inputmode="decimal" min="0" max="${esc(t.max)}" step="any" value="${esc(v)}" aria-label="${esc(t.name)} score for ${esc(st.name)}"></td>`}).join('')+
    `<td><select data-k="status" aria-label="Status"><option value=""${st.status?'':' selected'}>—</option><option${st.status==='INC'?' selected':''}>INC</option><option${st.status==='DRP'?' selected':''}>DRP</option></select></td>`+
-   cellsHTML(c)+`<td><button class="del" type="button" aria-label="Remove ${esc(st.name)}">Remove</button></td></tr>`;
+   (([f,r,g])=>f+r+`<td><button class="del x" type="button" title="Remove student" aria-label="Remove ${esc(st.name)}">×</button></td>`+g)(cellsHTML(c))+'</tr>';
 }
 function cellsHTML(c){
   const top=sortedScale().slice(0,3).map(x=>x.gpe);const hi=top.includes(c.gpe);
-  return `<td class="n fg">${c.fg.toFixed(2)}${c.missing?'<span class="inc">incomplete</span>':''}</td><td class="n gpe${hi?' hi':''}">${c.gpe}</td><td class="rm rm-${c.r.toLowerCase()}">${REM[c.r]}</td>`;
+  return [`<td class="n fg">${c.fg.toFixed(2)}${c.missing?'<span class="inc">incomplete</span>':''}</td>`,
+    `<td class="rmc"><span class="pill rm-${c.r.toLowerCase()}">${REM[c.r]}</span></td>`,
+    `<td class="n gpe${hi?' hi':''}">${esc(c.gpe)}</td>`];
 }
 function renderRows(){
   const q=$('q').value.trim().toLowerCase();
@@ -312,10 +353,8 @@ function renderRows(){
   $('count').textContent=`· ${S.students.length} student${S.students.length===1?'':'s'}`;
 }
 function updateRow(tr,st){
-  const c=calc(st);const tds=tr.querySelectorAll('td');const n=tds.length;
-  const tmp=document.createElement('tbody');tmp.innerHTML='<tr>'+cellsHTML(c)+'</tr>';
-  const nu=tmp.firstChild.children;
-  for(let k=0;k<3;k++){tds[n-4+k].className=nu[k].className;tds[n-4+k].innerHTML=nu[k].innerHTML}
+  const tmp=document.createElement('tbody');tmp.innerHTML='<tr>'+cellsHTML(calc(st)).join('')+'</tr>';
+  for(const nu of tmp.firstChild.children){const old=tr.querySelector('td.'+nu.classList[nu.classList.contains('n')?1:0]);if(old){old.className=nu.className;old.innerHTML=nu.innerHTML}}
 }
 /* ---- performance ---- */
 function renderPerf(){renderChips();
@@ -338,10 +377,11 @@ function renderPerf(){renderChips();
 }
 /* ---- settings ---- */
 function renderTasks(){
-  $('taskBody').innerHTML=S.tasks.map((t,i)=>`<tr data-t="${esc(t.id)}"><td>AT${i+1}</td><td><input data-f="name" value="${esc(t.name)}" aria-label="Task name"></td><td class="n"><input class="num" data-f="weight" type="number" min="0" max="100" value="${esc(t.weight)}" aria-label="Weight"></td><td class="n"><input class="num" data-f="max" type="number" min="1" value="${esc(t.max)}" aria-label="Raw marks"></td><td><button class="del" type="button">Remove</button></td></tr>`).join('');
+  $('taskBody').innerHTML=S.tasks.map((t,i)=>`<div class="trow" data-t="${esc(t.id)}"><span class="lab">AT${i+1}</span><input class="nm2" data-f="name" value="${esc(t.name)}" aria-label="Task name"><div class="w"><label>Weight (%)</label><input class="num" data-f="weight" type="number" min="0" max="100" value="${esc(t.weight)}" aria-label="Weight"></div><div class="m"><label>Raw marks</label><input class="num" data-f="max" type="number" min="1" value="${esc(t.max)}" aria-label="Raw marks"></div><button class="del" type="button">Remove</button></div>`).join('');
   const w=S.tasks.reduce((a,t)=>a+(Number(t.weight)||0),0);
   $('wSum').textContent=w+'%'+(w===100?'':` — ${w<100?'add':'remove'} ${Math.abs(100-w)}% to reach 100%`);$('wSum').className=w===100?'':'err';
-  $('wBar').innerHTML=S.tasks.filter(t=>t.weight>0).map((t,i)=>`<div class="w${i%4}" style="width:${t.weight/Math.max(w,100)*100}%" title="${esc(t.name)}">${esc(t.name)} ${esc(t.weight)}%</div>`).join('');
+  $('wBar').innerHTML=S.tasks.filter(t=>t.weight>0).map((t,i)=>`<div class="w${i%4}" style="width:${t.weight/Math.max(w,100)*100}%" title="${esc(t.name)} ${esc(t.weight)}%">${t.weight/Math.max(w,100)>=.3?esc(t.name)+' ':''}${esc(t.weight)}%</div>`).join('');
+  $('wLeg').innerHTML=S.tasks.filter(t=>t.weight>0).map((t,i)=>`<span><i style="background:${['#a00d25','#e0233f','#f27d8e','#f9c3cb'][i%4]}"></i>${esc(t.name)}</span>`).join('');
   $('tgtIn').value=S.target;$('cpIn').value=S.classTarget;
 }
 const CF=[['code','Course code'],['title','Course title'],['section','Section'],['ay','Academic year'],['sem','Semester'],['instructor','Instructor']];
@@ -355,7 +395,7 @@ function renderMeta(){const c=S.course;
 function renderScale(){
   const sc=sortedScale();
   $('scaleBody').innerHTML=sc.map((x,i)=>{const to=i===0?100:sc[i-1].min-1;
-    return `<tr data-i="${S.scale.indexOf(x)}"><td class="n"><input class="num" data-s="min" type="number" min="0" max="100" value="${esc(x.min)}" aria-label="FG from"></td><td class="n" style="color:var(--mute)">${to}</td><td><input data-s="gpe" value="${esc(x.gpe)}" aria-label="GPE" style="width:100px"></td><td><select data-s="r" aria-label="Remarks">${Object.entries(REM).map(([k,v])=>`<option value="${k}"${x.r===k?' selected':''}>${v}</option>`).join('')}</select></td><td><button class="del" type="button">Remove</button></td></tr>`}).join('');
+    return `<tr data-i="${S.scale.indexOf(x)}"><td class="n"><input class="num" data-s="min" type="number" min="0" max="100" value="${esc(x.min)}" aria-label="FG from"></td><td class="n" style="color:var(--mute)">${to}</td><td><input data-s="gpe" value="${esc(x.gpe)}" aria-label="GPE" style="width:100px"></td><td><select data-s="r" aria-label="Remarks">${Object.entries(REM).map(([k,v])=>`<option value="${k}"${x.r===k?' selected':''}>${v}</option>`).join('')}</select></td><td><button class="del x" type="button" title="Remove row" aria-label="Remove GPE ${esc(x.gpe)}">×</button></td></tr>`}).join('');
   const mins=S.scale.map(x=>x.min);
   $('scaleMsg').textContent=!mins.includes(0)?'Add a row starting at 0 so every grade gets a GPE.':(new Set(mins).size!==mins.length?'Two rows start at the same FG.':'');
 }
@@ -454,19 +494,20 @@ $('csvBtn').addEventListener('click',async()=>{
   if(d){try{await d.save({filename:fn,data:blob})}catch(e){}return}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 });
+document.querySelector('.menu').addEventListener('click',e=>{if(e.target.closest('.pop button'))e.currentTarget.open=false});
 $('copyBtn').addEventListener('click',async()=>{
   try{await navigator.clipboard.writeText(rows().map(r=>r.join('\t')).join('\n'));toast('Copied. Paste into Excel.')}catch(e){toast('Copy was blocked by the browser.')}
 });
 
 /* ---- settings events ---- */
 $('taskBody').addEventListener('change',e=>{
-  const tr=e.target.closest('tr');const t=S.tasks.find(x=>x.id===tr.dataset.t);const f=e.target.dataset.f;if(!f)return;
+  const tr=e.target.closest('[data-t]');const t=S.tasks.find(x=>x.id===tr.dataset.t);const f=e.target.dataset.f;if(!f)return;
   t[f]=f==='name'?e.target.value.trim()||t.name:Math.max(f==='max'?1:0,Number(e.target.value)||0);
   renderAll();changed();
 });
 $('taskBody').addEventListener('click',e=>{
   if(!e.target.classList.contains('del'))return;if(S.tasks.length<=1){toast('Keep at least one task.');return}
-  const id=e.target.closest('tr').dataset.t;const i=S.tasks.findIndex(t=>t.id===id);const [t]=S.tasks.splice(i,1);
+  const id=e.target.closest('[data-t]').dataset.t;const i=S.tasks.findIndex(t=>t.id===id);const [t]=S.tasks.splice(i,1);
   renderAll();changed();toast(`Removed ${t.name}.`,()=>{S.tasks.splice(i,0,t);renderAll();changed()});
 });
 $('addTask').addEventListener('click',()=>{S.tasks.push({id:uid(),name:'New task',weight:0,max:100});renderAll();changed()});
