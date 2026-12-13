@@ -1,4 +1,4 @@
-# Student Grade Portal
+# BatStateU Grading Portal
 
 A single-page grading portal for a college course, built from the BatStateU grading sheet (SylContents / List / GradingSheet). Open `index.html` in a browser: no build step and no server needed.
 

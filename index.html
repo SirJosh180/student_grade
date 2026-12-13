@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Student grading portal</title>
+<title>BatStateU Grading Portal</title>
 <meta name="claude:search" content="A class grading portal for a college course. The instructor adds students by SR code and name, keys in raw scores for each assessment task, and the page computes transmuted final grades, GPE and remarks. Modern red-themed gradebook with rounded cards, class performance bars, a settings tab for weights, grading scale and transmutation, and CSV export, like an online class record or grade sheet.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -41,8 +41,7 @@ header button.pri{background:#fff;color:#a00d25;border-color:#fff}header button.
 </style>
 <header><div class="wrap hd">
   <div>
-    <h1>BAT 401 grading portal</h1>
-    <div class="meta" id="meta">Fundamentals of Business Analytics · IT-BA-3101 · First Semester, AY 2025-2026 · Mr. Joshua C. Abella</div>
+    <h1>BatStateU Grading Portal</h1>
   </div>
   <div class="save">
     <button id="saveBtn" class="pri" type="button">Save</button>
@@ -245,7 +244,7 @@ td.gpe.hi{color:var(--red2)}
 
   <div class="card">
     <h3>Course &amp; section</h3>
-    <p class="sub">These details show at the top of the portal and in the exported file name. Each course subject keeps its own students, scores, weights and grading scale.</p>
+    <p class="sub">These details show on the course card and in the exported file name. Each course subject keeps its own students, scores, weights and grading scale.</p>
     <div class="grid" id="courseGrid"></div>
     <div class="acts"><button type="button" id="delCourse">Delete this course subject</button></div>
   </div>
@@ -388,10 +387,7 @@ const CF=[['code','Course code'],['title','Course title'],['section','Section'],
 function renderCourse(){
   $('courseGrid').innerHTML=CF.map(([k,l])=>`<label>${l}<input data-c="${k}" value="${esc(S.course[k])}"></label>`).join('');
 }
-function renderMeta(){const c=S.course;
-  document.querySelector('header h1').textContent=`${c.code} grading portal`;
-  $('meta').textContent=[c.title,c.section,`${c.sem} Semester, AY ${c.ay}`,c.instructor].filter(Boolean).join(' · ');
-}
+function renderMeta(){}
 function renderScale(){
   const sc=sortedScale();
   $('scaleBody').innerHTML=sc.map((x,i)=>{const to=i===0?100:sc[i-1].min-1;
