@@ -4,6 +4,7 @@ A single-page grading portal for a college course, built from the BatStateU grad
 
 ## Features
 
+- **Course subjects:** add as many subjects as you handle. Each one keeps its own students, scores, weights and grading scale. When you add a subject, you can copy the setup and the student list from the current one.
 - **Add students:** enter an SR code (formatted as `23-41234`) and a name, or paste many rows straight from Excel (SR code, then a tab or comma, then the name). Duplicate SR codes are rejected.
 - **Gradebook:** key in raw scores for each assessment task. The final grade (FG), GPE and remarks are computed as you type. INC and DRP can be set per student. Press Enter to move down a column.
 - **Class performance:** shows the share of students meeting the assessment target on each task (compared with the class performance target) and the GPE distribution.

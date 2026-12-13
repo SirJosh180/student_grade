@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BAT 401 grading portal</title>
+<title>Student grading portal</title>
 <meta name="claude:search" content="A class grading portal for a college course. The instructor adds students by SR code and name, keys in raw scores for each assessment task, and the page computes transmuted final grades, GPE and remarks. Modern red-themed gradebook with rounded cards, class performance bars, a settings tab for weights, grading scale and transmutation, and CSV export, like an online class record or grade sheet.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -59,6 +59,36 @@ nav.tabs a:focus-visible{outline:3px solid var(--red2)}
   <a href="#gradebook" id="tabBook">Gradebook</a>
   <a href="#grading" id="tabSet">Weights &amp; grading</a>
 </div></nav>
+<style>
+.cbar{padding:18px 0 0}
+.cbar .lbl{font-size:13px;font-weight:700;color:var(--mute);margin-bottom:8px}
+.chips{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 6px}
+.chip{flex:none;display:grid;text-align:left;gap:0;min-height:56px;padding:8px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:500;line-height:1.3}
+.chip b{font-size:15px}.chip small{font-size:12.5px;color:var(--mute)}
+.chip[aria-pressed=true]{background:var(--red2);border-color:var(--red2);color:#fff}.chip[aria-pressed=true] small{color:#ffe1e5}
+.chip.addc{border-style:dashed;color:var(--red2);font-weight:700;display:flex;align-items:center}
+#newCourse[hidden]{display:none}
+#newCourse{margin-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end}
+#newCourse label{display:grid;gap:4px;font-size:14px;font-weight:600}
+#newCourse .ck{display:flex;gap:8px;align-items:center;font-weight:500;grid-column:1/-1}
+#newCourse .ck input{min-height:20px;width:20px;height:20px;accent-color:var(--red2)}
+#newCourse .acts2{display:flex;gap:8px;grid-column:1/-1}
+#ncMsg{font-size:14px;color:var(--bad);grid-column:1/-1}
+</style>
+<section class="cbar"><div class="wrap">
+  <div class="lbl">Course subjects</div>
+  <div class="chips" id="chips" role="group" aria-label="Course subjects"></div>
+  <form id="newCourse" class="box" hidden autocomplete="off" novalidate>
+    <h2 style="grid-column:1/-1;font-size:20px">Add a course subject</h2>
+    <label>Course code<input id="ncCode" placeholder="IT 323"></label>
+    <label>Course title<input id="ncTitle" placeholder="Data Mining"></label>
+    <label>Section<input id="ncSec" placeholder="IT-BA-3101"></label>
+    <label class="ck"><input type="checkbox" id="ncTasks" checked> <span id="ncTasksL">Use the same tasks, weights and grading scale</span></label>
+    <label class="ck"><input type="checkbox" id="ncStud"> <span id="ncStudL">Copy the student list</span></label>
+    <div id="ncMsg"></div>
+    <div class="acts2"><button class="pri" type="submit">Add course subject</button><button type="button" id="ncCancel">Cancel</button></div>
+  </form>
+</div></section>
 <div id="vBook">
 
 <style>
@@ -176,8 +206,9 @@ td.gpe.hi{background:var(--red2);color:#fff;border-radius:8px}
 
   <div class="card">
     <h3>Course &amp; section</h3>
-    <p class="sub">These details show at the top of the portal and in the exported file name.</p>
+    <p class="sub">These details show at the top of the portal and in the exported file name. Each course subject keeps its own students, scores, weights and grading scale.</p>
     <div class="grid" id="courseGrid"></div>
+    <div class="acts"><button type="button" id="delCourse">Delete this course subject</button></div>
   </div>
 
   <div class="card">
@@ -229,13 +260,15 @@ const SRC='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
 const OPEN='<script id="gp-state" type="application/json">';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let S=JSON.parse($('gp-state').textContent);
+let ROOT=JSON.parse($('gp-state').textContent);
+if(!ROOT.courses){const {rev,...c}=ROOT;ROOT={rev:rev||0,active:'c1',courses:[{id:'c1',...c}]}}
 const LSK='bat401-portal-draft';
-try{const d=JSON.parse(localStorage.getItem(LSK)||'null');if(d&&d.rev===S.rev&&d.state)S=d.state,setTimeout(()=>markDirty(true),0)}catch(e){}
+try{const d=JSON.parse(localStorage.getItem(LSK)||'null');if(d&&d.rev===ROOT.rev&&d.state&&d.state.courses)ROOT=d.state,setTimeout(()=>markDirty(true),0)}catch(e){}
 
 const DEF_SCALE=[[98,'1.00','P'],[94,'1.25','P'],[90,'1.50','P'],[88,'1.75','P'],[85,'2.00','P'],[83,'2.25','P'],[80,'2.50','P'],[78,'2.75','P'],[75,'3.00','P'],[70,'4.00','C'],[0,'5.00','F']].map(([min,gpe,r])=>({min,gpe,r}));
-if(!Array.isArray(S.scale))S.scale=DEF_SCALE.map(x=>({...x}));
-if(S.bp==null)S.bp=60;if(S.base==null)S.base=50;
+function norm(c){if(!Array.isArray(c.scale))c.scale=DEF_SCALE.map(x=>({...x}));if(c.bp==null)c.bp=60;if(c.base==null)c.base=50;if(c.target==null)c.target=70;if(c.classTarget==null)c.classTarget=30;c.students=c.students||[];c.tasks=c.tasks||[];return c}
+ROOT.courses.forEach(norm);
+let S=ROOT.courses.find(c=>c.id===ROOT.active)||ROOT.courses[0];ROOT.active=S.id;
 const sortedScale=()=>S.scale.slice().sort((a,b)=>b.min-a.min);
 const REM={P:'PASSED',C:'CONDITIONAL',F:'FAILED'};
 const use=n=>{try{return typeof claude!=='undefined'&&claude.use?claude.use(n):Promise.resolve(null)}catch(e){return Promise.resolve(null)}};
@@ -285,7 +318,7 @@ function updateRow(tr,st){
   for(let k=0;k<3;k++){tds[n-4+k].className=nu[k].className;tds[n-4+k].innerHTML=nu[k].innerHTML}
 }
 /* ---- performance ---- */
-function renderPerf(){
+function renderPerf(){renderChips();
   const N=S.students.length;
   const res=S.students.map(calc);
   const passed=res.filter(r=>r.r==='P').length;
@@ -332,24 +365,29 @@ function renderTrans(){
   const a=(25/(100-S.bp)),b=75-S.bp*a,c=(75-S.base)/S.bp;
   $('tFormula').textContent=`Above ${S.bp}%: ${a.toFixed(4).replace(/0+$/,'')} × % + ${b.toFixed(2).replace(/\.?0+$/,'')}.  At or below ${S.bp}%: ${c.toFixed(4).replace(/0+$/,'')} × % + ${S.base}.  Then × the task's weight.`;
 }
-function renderAll(){renderMeta();renderHead();renderRows();renderPerf();renderTasks();renderCourse();renderScale();renderTrans()}
+function renderChips(){
+  $('chips').innerHTML=ROOT.courses.map(c=>`<button type="button" class="chip" data-c="${esc(c.id)}" aria-pressed="${c.id===S.id}"><b>${esc(c.course.code||'Untitled')}</b><small>${esc(c.course.section||'')}${c.course.section?' · ':''}${c.students.length} student${c.students.length===1?'':'s'}</small></button>`).join('')+
+   '<button type="button" class="chip addc" id="addCourseBtn">+ Add course subject</button>';
+  $('delCourse').hidden=ROOT.courses.length<2;
+}
+function renderAll(){renderChips();renderMeta();renderHead();renderRows();renderPerf();renderTasks();renderCourse();renderScale();renderTrans()}
 
 /* ---- saving ---- */
 let dirty=false,art=null;
 function markDirty(v=true){dirty=v;const s=$('status');s.textContent=v?'Unsaved changes':'All changes saved';s.className=v?'dirty':'';
-  try{v?localStorage.setItem(LSK,JSON.stringify({rev:S.rev,state:S})):localStorage.removeItem(LSK)}catch(e){}}
+  try{v?localStorage.setItem(LSK,JSON.stringify({rev:ROOT.rev,state:ROOT})):localStorage.removeItem(LSK)}catch(e){}}
 function changed(){markDirty(true)}
 function buildDoc(){
   const i=SRC.indexOf(OPEN),j=SRC.indexOf('</'+'script>',i);
-  const json=JSON.stringify(S).replace(/</g,'\\u003c');
+  const json=JSON.stringify(ROOT).replace(/</g,'\\u003c');
   return SRC.slice(0,i+OPEN.length)+json+SRC.slice(j);
 }
 $('saveBtn').addEventListener('click',async()=>{
   if(!art){try{localStorage.setItem(LSK,JSON.stringify({rev:S.rev,state:S}));dirty=false;$('status').textContent='Saved in this browser';$('status').className=''}catch(e){toast('This browser blocked saving.')}return}
   $('saveBtn').disabled=true;$('status').textContent='Saving…';
-  const prev=S.rev;S.rev=prev+1;
+  const prev=ROOT.rev;ROOT.rev=prev+1;
   try{await art.publish(buildDoc());try{localStorage.removeItem(LSK)}catch(e){};dirty=false}
-  catch(e){S.rev=prev;markDirty(true);toast(e&&/not_(granted|writer)/.test(e.code||e.message||'')?'You have view-only access to this page.':'Save did not go through — try again.')}
+  catch(e){ROOT.rev=prev;markDirty(true);toast(e&&/not_(granted|writer)/.test(e.code||e.message||'')?'You have view-only access to this page.':'Save did not go through — try again.')}
   $('saveBtn').disabled=false;
 });
 use('artifact').then(a=>{art=a});
@@ -434,7 +472,7 @@ $('taskBody').addEventListener('click',e=>{
 $('addTask').addEventListener('click',()=>{S.tasks.push({id:uid(),name:'New task',weight:0,max:100});renderAll();changed()});
 $('tgtIn').addEventListener('change',e=>{S.target=Number(e.target.value)||0;renderPerf();changed()});
 $('cpIn').addEventListener('change',e=>{S.classTarget=Number(e.target.value)||0;renderPerf();changed()});
-$('courseGrid').addEventListener('change',e=>{const k=e.target.dataset.c;if(!k)return;S.course[k]=e.target.value.trim();renderMeta();changed()});
+$('courseGrid').addEventListener('change',e=>{const k=e.target.dataset.c;if(!k)return;S.course[k]=e.target.value.trim();renderMeta();renderChips();changed()});
 $('scaleBody').addEventListener('change',e=>{const f=e.target.dataset.s;if(!f)return;const x=S.scale[+e.target.closest('tr').dataset.i];
   if(f==='min')x.min=Math.min(100,Math.max(0,Math.round(Number(e.target.value)||0)));else if(f==='gpe')x.gpe=e.target.value.trim()||x.gpe;else x.r=e.target.value;
   renderScale();renderRows();renderPerf();changed()});
@@ -445,6 +483,26 @@ $('addScale').addEventListener('click',()=>{const used=new Set(S.scale.map(x=>x.
 $('resetScale').addEventListener('click',()=>{const old=S.scale;S.scale=DEF_SCALE.map(x=>({...x}));renderAll();changed();toast('Grading scale reset.',()=>{S.scale=old;renderAll();changed()})});
 $('bpIn').addEventListener('change',e=>{S.bp=Math.min(99,Math.max(1,Number(e.target.value)||60));renderTrans();renderRows();renderPerf();changed()});
 $('baseIn').addEventListener('change',e=>{S.base=Math.min(74,Math.max(0,Number(e.target.value)||0));renderTrans();renderRows();renderPerf();changed()});
+function switchTo(id){const c=ROOT.courses.find(x=>x.id===id);if(!c)return;S=c;ROOT.active=id;$('q').value='';renderAll()}
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='addCourseBtn'){const f=$('newCourse');f.hidden=false;$('ncTasksL').textContent=`Use the same tasks, weights and grading scale as ${S.course.code}`;$('ncStudL').textContent=`Copy the student list from ${S.course.code} (${S.students.length})`;$('ncMsg').textContent='';$('ncCode').focus();return}
+  switchTo(b.dataset.c)});
+$('ncCancel').addEventListener('click',()=>{$('newCourse').hidden=true});
+$('newCourse').addEventListener('submit',e=>{e.preventDefault();
+  const code=$('ncCode').value.trim().toUpperCase(),title=$('ncTitle').value.trim(),sec=$('ncSec').value.trim().toUpperCase();
+  if(!code){$('ncMsg').textContent='Enter a course code.';return}
+  if(ROOT.courses.some(c=>c.course.code===code&&c.course.section===sec)){$('ncMsg').textContent=`${code} ${sec} already exists.`;return}
+  const same=$('ncTasks').checked,cp=JSON.parse(JSON.stringify(S));
+  const c=norm({id:uid(),course:{code,title,section:sec,ay:S.course.ay,sem:S.course.sem,instructor:S.course.instructor},
+    target:same?S.target:70,classTarget:same?S.classTarget:30,bp:same?S.bp:60,base:same?S.base:50,
+    tasks:same?cp.tasks:[{id:uid(),name:'Assessment 1',weight:100,max:100}],scale:same?cp.scale:undefined,
+    students:$('ncStud').checked?cp.students.map(st=>({id:uid(),sr:st.sr,name:st.name,scores:{},status:''})):[]});
+  ROOT.courses.push(c);$('newCourse').reset();$('ncTasks').checked=true;$('newCourse').hidden=true;
+  switchTo(c.id);changed();toast(`Added ${code}.`);
+});
+$('delCourse').addEventListener('click',()=>{if(ROOT.courses.length<2)return;
+  const i=ROOT.courses.indexOf(S),c=S;ROOT.courses.splice(i,1);switchTo(ROOT.courses[Math.max(0,i-1)].id);changed();
+  toast(`Deleted ${c.course.code}.`,()=>{ROOT.courses.splice(i,0,c);switchTo(c.id);changed()})});
 function route(){const set=location.hash==='#grading';$('vBook').hidden=set;$('vSet').hidden=!set;
   $('tabBook').toggleAttribute('aria-current',!set);$('tabSet').toggleAttribute('aria-current',set);if(set)$('tabSet').setAttribute('aria-current','page');else $('tabBook').setAttribute('aria-current','page')}
 window.addEventListener('hashchange',route);route();
