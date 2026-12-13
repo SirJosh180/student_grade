@@ -75,10 +75,31 @@ nav.tabs a:focus-visible{outline:3px solid var(--red2)}
 #newCourse .ck input{min-height:20px;width:20px;height:20px;accent-color:var(--red2)}
 #newCourse .acts2{display:flex;gap:8px;grid-column:1/-1}
 #ncMsg{font-size:14px;color:var(--bad);grid-column:1/-1}
+.cinfo{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:8px;font-size:14px;color:var(--mute)}
+.cinfo b{color:var(--ink);font-weight:700}
+.cinfo button{min-height:36px;padding:0 14px;font-size:14px;color:var(--red2);border-color:color-mix(in srgb,var(--red2) 40%,var(--line))}
+#editCourse[hidden]{display:none}
+#editCourse{margin-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;align-items:end}
+#editCourse label{display:grid;gap:4px;font-size:14px;font-weight:600}
+#editCourse .acts2{display:flex;gap:8px;flex-wrap:wrap;grid-column:1/-1;margin-top:4px}
+#editCourse .danger{margin-left:auto;color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,var(--line))}
+#ecMsg{font-size:14px;color:var(--bad);grid-column:1/-1}#ecMsg:empty{display:none}
 </style>
 <section class="cbar"><div class="wrap">
   <div class="lbl">Course subjects</div>
   <div class="chips" id="chips" role="group" aria-label="Course subjects"></div>
+  <div class="cinfo"><span id="cinfoTxt"></span><button type="button" id="editCourseBtn">✎ Edit course subject</button></div>
+  <form id="editCourse" class="box" hidden autocomplete="off" novalidate>
+    <h2 style="grid-column:1/-1;font-size:20px">Edit course subject</h2>
+    <label>Course code<input id="ecCode"></label>
+    <label>Course title<input id="ecTitle"></label>
+    <label>Section<input id="ecSec"></label>
+    <label>Academic year<input id="ecAy" placeholder="2025-2026"></label>
+    <label>Semester<select id="ecSem"><option>First</option><option>Second</option><option>Midyear</option><option>Summer</option></select></label>
+    <label>Instructor<input id="ecIns"></label>
+    <div id="ecMsg"></div>
+    <div class="acts2"><button class="pri" type="submit">Save changes</button><button type="button" id="ecCancel">Cancel</button><button type="button" class="danger" id="ecDel">Delete course subject</button></div>
+  </form>
   <form id="newCourse" class="box" hidden autocomplete="off" novalidate>
     <h2 style="grid-column:1/-1;font-size:20px">Add a course subject</h2>
     <label>Course code<input id="ncCode" placeholder="IT 323"></label>
@@ -406,7 +427,11 @@ function renderChips(){
    '<button type="button" class="chip addc" id="addCourseBtn">+ Add course subject</button>';
   $('delCourse').hidden=ROOT.courses.length<2;
 }
-function renderAll(){renderChips();renderMeta();renderHead();renderRows();renderPerf();renderTasks();renderCourse();renderScale();renderTrans()}
+function renderInfo(){const c=S.course;
+  $('cinfoTxt').innerHTML=`<b>${esc(c.title||c.code)}</b> · ${esc(c.section||'No section')} · ${esc(c.sem)} Semester, AY ${esc(c.ay)} · ${esc(c.instructor)}`;
+  $('ecDel').hidden=ROOT.courses.length<2;
+}
+function renderAll(){renderChips();renderInfo();renderMeta();renderHead();renderRows();renderPerf();renderTasks();renderCourse();renderScale();renderTrans()}
 
 /* ---- saving ---- */
 let dirty=false,art=null;
@@ -509,7 +534,7 @@ $('taskBody').addEventListener('click',e=>{
 $('addTask').addEventListener('click',()=>{S.tasks.push({id:uid(),name:'New task',weight:0,max:100});renderAll();changed()});
 $('tgtIn').addEventListener('change',e=>{S.target=Number(e.target.value)||0;renderPerf();changed()});
 $('cpIn').addEventListener('change',e=>{S.classTarget=Number(e.target.value)||0;renderPerf();changed()});
-$('courseGrid').addEventListener('change',e=>{const k=e.target.dataset.c;if(!k)return;S.course[k]=e.target.value.trim();renderMeta();renderChips();changed()});
+$('courseGrid').addEventListener('change',e=>{const k=e.target.dataset.c;if(!k)return;S.course[k]=e.target.value.trim();renderMeta();renderChips();renderInfo();changed()});
 $('scaleBody').addEventListener('change',e=>{const f=e.target.dataset.s;if(!f)return;const x=S.scale[+e.target.closest('tr').dataset.i];
   if(f==='min')x.min=Math.min(100,Math.max(0,Math.round(Number(e.target.value)||0)));else if(f==='gpe')x.gpe=e.target.value.trim()||x.gpe;else x.r=e.target.value;
   renderScale();renderRows();renderPerf();changed()});
@@ -540,6 +565,23 @@ $('newCourse').addEventListener('submit',e=>{e.preventDefault();
 $('delCourse').addEventListener('click',()=>{if(ROOT.courses.length<2)return;
   const i=ROOT.courses.indexOf(S),c=S;ROOT.courses.splice(i,1);switchTo(ROOT.courses[Math.max(0,i-1)].id);changed();
   toast(`Deleted ${c.course.code}.`,()=>{ROOT.courses.splice(i,0,c);switchTo(c.id);changed()})});
+function openEdit(){const c=S.course,f=$('editCourse');$('newCourse').hidden=true;
+  $('ecCode').value=c.code||'';$('ecTitle').value=c.title||'';$('ecSec').value=c.section||'';$('ecAy').value=c.ay||'';$('ecIns').value=c.instructor||'';
+  const sem=$('ecSem');if(![...sem.options].some(o=>o.value===c.sem)&&c.sem)sem.add(new Option(c.sem));sem.value=c.sem||'First';
+  $('ecMsg').textContent='';f.hidden=false;$('ecCode').focus()}
+$('editCourseBtn').addEventListener('click',()=>{$('editCourse').hidden?openEdit():$('editCourse').hidden=true});
+$('ecCancel').addEventListener('click',()=>{$('editCourse').hidden=true});
+$('editCourse').addEventListener('submit',e=>{e.preventDefault();
+  const code=$('ecCode').value.trim().toUpperCase(),sec=$('ecSec').value.trim().toUpperCase();
+  if(!code){$('ecMsg').textContent='Enter a course code.';return}
+  if(ROOT.courses.some(c=>c!==S&&c.course.code===code&&c.course.section===sec)){$('ecMsg').textContent=`${code} ${sec} already exists.`;return}
+  const old={...S.course};
+  Object.assign(S.course,{code,title:$('ecTitle').value.trim(),section:sec,ay:$('ecAy').value.trim(),sem:$('ecSem').value,instructor:$('ecIns').value.trim()});
+  $('editCourse').hidden=true;renderAll();changed();
+  toast(`Updated ${code}.`,()=>{S.course=old;renderAll();changed()});
+});
+$('ecDel').addEventListener('click',()=>{$('editCourse').hidden=true;$('delCourse').click()});
+$('chips').addEventListener('click',()=>{$('editCourse').hidden=true},true);
 function route(){const set=location.hash==='#grading';$('vBook').hidden=set;$('vSet').hidden=!set;
   $('tabBook').toggleAttribute('aria-current',!set);$('tabSet').toggleAttribute('aria-current',set);if(set)$('tabSet').setAttribute('aria-current','page');else $('tabBook').setAttribute('aria-current','page')}
 window.addEventListener('hashchange',route);route();
