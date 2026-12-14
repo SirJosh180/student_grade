@@ -16,7 +16,7 @@ A single-page grading portal for a college course, built from the BatStateU grad
   - Transmutation settings (passing raw % and base grade), with a live preview
   - Assessment target and class performance target
 - **Export:** download a CSV, or copy as tab-separated text to paste into Excel.
-- **Saving:** stored in your browser's localStorage when you press **Save**.
+- **Database:** instructors sign in with email and password. Every change saves to Supabase automatically about a second after you stop typing, and **Save** saves straight away. Each instructor sees only their own classes.
 
 ## Grading formula
 
@@ -43,6 +43,18 @@ Each task's grade is multiplied by its weight ÷ 100, and the results are summed
 
 A blank score counts as 0, matching the spreadsheet. The 60% breakpoint and the base grade of 50 can be changed in the Weights & grading tab.
 
+## Database setup (Supabase)
+
+The page connects to the project's Supabase URL and publishable key, set at the top of the script (`SB_URL`, `SB_KEY`). The publishable key is meant to be public: row-level security is what keeps each instructor's data private.
+
+To use your own Supabase project instead:
+
+1. Run `supabase/schema.sql` in the Supabase SQL editor.
+2. Replace `SB_URL` and `SB_KEY` in `index.html` with your project's URL and publishable key.
+3. In **Authentication → URL Configuration**, set **Site URL** to where the page is hosted (for example `https://<user>.github.io/student_grade/`), so confirmation and password-reset emails link back to it.
+
+Tables: `courses`, `tasks`, `students`, `scores`. The `save_course(p jsonb)` function saves a whole course in one transaction.
+
 ## Privacy
 
-The repository ships with an empty class list. Student names, SR codes and grades you enter stay in your own browser, so don't commit exported CSVs or a copy of `index.html` with real student data to a public repository.
+The repository ships with no student data. Student names, SR codes and grades are stored in Supabase behind each instructor's login, so don't commit exported CSVs or a copy of `index.html` with real student data to a public repository.

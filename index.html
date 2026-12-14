@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BatStateU Grading Portal</title>
-<meta name="claude:search" content="A class grading portal for a college course. The instructor adds students by SR code and name, keys in raw scores for each assessment task, and the page computes transmuted final grades, GPE and remarks. Modern red-themed gradebook with rounded cards, class performance bars, a settings tab for weights, grading scale and transmutation, and CSV export, like an online class record or grade sheet.">
+<meta name="claude:search" content="A grading portal for college course subjects. Instructors sign in, add students by SR code and name, key in raw scores for each assessment task, and the page computes transmuted final grades, GPE and remarks, saved to a database. Modern red-themed gradebook with course subject cards, class performance bars, a weights and grading settings tab, and CSV export.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -37,6 +37,18 @@ header h1{font-size:clamp(22px,3.6vw,32px)}
 #status{font-size:12.5px;color:#ffe1e5;white-space:nowrap}
 #status.dirty{background:#fff;color:#a00d25;padding:2px 10px;border-radius:999px;font-weight:700}
 #saveBtn{min-width:96px}
+.acct{font-size:12.5px;color:#ffe1e5;max-width:60vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.link2{border:0;background:none;color:#fff;text-decoration:underline;min-height:28px;padding:0;font-size:12.5px;font-weight:600}
+.gate{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(6px)}
+.gate[hidden],.gbox form[hidden]{display:none}
+.gbox{width:min(420px,100%);background:var(--card);border:1px solid var(--line);border-top:5px solid var(--red2);border-radius:18px;box-shadow:var(--sh);padding:26px;display:grid;gap:12px}
+.gbox .brand{font-weight:800;font-size:22px;color:var(--red2);letter-spacing:-.02em}
+.gbox form{display:grid;gap:12px}
+.gbox label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.gbox .row2{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.link{border:0;background:none;color:var(--red2);padding:0;min-height:32px;font-weight:600;font-size:14px}
+#authMsg,#pwMsg{font-size:14px;color:var(--mute);min-height:20px}
+#gMsg{color:var(--mute)}
 header button.pri{background:#fff;color:#a00d25;border-color:#fff}header button.pri:hover{background:#ffe1e5}
 </style>
 <header><div class="wrap hd">
@@ -45,7 +57,8 @@ header button.pri{background:#fff;color:#a00d25;border-color:#fff}header button.
   </div>
   <div class="save">
     <button id="saveBtn" class="pri" type="button">Save</button>
-    <span id="status">All changes saved</span>
+    <span id="status"></span>
+    <div class="acct" id="acct" hidden><span id="acctEmail"></span> · <button type="button" id="signOut" class="link2">Sign out</button></div>
   </div>
 </div></header>
 
@@ -199,7 +212,7 @@ td.gpe.hi{color:var(--red2)}
     </div>
   </div>
   <div class="scroll tw"><table id="tbl"><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
-  <div id="emptyMsg" class="empty" hidden>No students yet. Add one above, or paste your class list from Excel.</div>
+  <div id="emptyMsg" class="empty" hidden>No students yet. Add one above.</div>
 </div></div></section>
 
 <style>
@@ -309,20 +322,37 @@ td.gpe.hi{color:var(--red2)}
 </div></section>
 </div>
 
+<div id="gate" class="gate" hidden><div class="gbox" role="dialog" aria-labelledby="gBrand">
+  <div class="brand" id="gBrand">BatStateU Grading Portal</div>
+  <div id="gMsg">Loading your classes…</div>
+  <button type="button" id="gRetry" hidden>Try again</button>
+  <form id="authForm" hidden novalidate>
+    <h2 id="authTitle" style="font-size:20px">Sign in</h2>
+    <label>Email<input id="authEmail" type="email" autocomplete="email" required></label>
+    <label>Password<input id="authPw" type="password" autocomplete="current-password" minlength="6" required></label>
+    <button class="pri" id="authBtn" type="submit">Sign in</button>
+    <div class="row2"><button type="button" class="link" id="authSwitch">New here? Create an account</button><button type="button" class="link" id="forgotBtn">Forgot password?</button></div>
+    <div id="authMsg" role="status"></div>
+  </form>
+  <form id="pwForm" hidden novalidate>
+    <h2 style="font-size:20px">Set a new password</h2>
+    <label>New password<input id="newPw" type="password" autocomplete="new-password" minlength="6"></label>
+    <button class="pri" type="submit">Save new password</button>
+    <div id="pwMsg" role="status"></div>
+  </form>
+</div></div>
+
 <div id="toast" role="status" style="position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1c1112;color:#fff;padding:10px 18px;border-radius:999px;box-shadow:var(--sh);display:none;gap:12px;align-items:center;font-size:15px;z-index:9"></div>
 
-<script id="gp-state" type="application/json">{"course": {"code": "BAT 401", "title": "Fundamentals of Business Analytics", "section": "IT-BA-3101", "ay": "2025-2026", "sem": "First", "instructor": "Mr. Joshua C. Abella"}, "target": 70, "classTarget": 30, "tasks": [{"id": "t1", "name": "Technical Evaluation", "weight": 70, "max": 210}, {"id": "t2", "name": "Presentation", "weight": 20, "max": 60}, {"id": "t3", "name": "Individual", "weight": 10, "max": 30}], "students": [], "rev": 0}</script>
+<script id="gp-state" type="application/json">{"courses": [{"id": "c1", "course": {"code": "BAT 401", "title": "Fundamentals of Business Analytics", "section": "IT-BA-3101", "ay": "2025-2026", "sem": "First", "instructor": "Mr. Joshua C. Abella"}, "target": 70, "classTarget": 30, "bp": 60, "base": 50, "tasks": [{"id": "t1", "name": "Technical Evaluation", "weight": 70, "max": 210}, {"id": "t2", "name": "Presentation", "weight": 20, "max": 60}, {"id": "t3", "name": "Individual", "weight": 10, "max": 30}], "students": []}]}</script>
 
 <script>
 {
-const SRC='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
-const OPEN='<script id="gp-state" type="application/json">';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let ROOT=JSON.parse($('gp-state').textContent);
-if(!ROOT.courses){const {rev,...c}=ROOT;ROOT={rev:rev||0,active:'c1',courses:[{id:'c1',...c}]}}
+const TEMPLATE=()=>JSON.parse($('gp-state').textContent);
+let ROOT=TEMPLATE();ROOT.active='';
 const LSK='bat401-portal-draft';
-try{const d=JSON.parse(localStorage.getItem(LSK)||'null');if(d&&d.rev===ROOT.rev&&d.state&&d.state.courses)ROOT=d.state,setTimeout(()=>markDirty(true),0)}catch(e){}
 
 const DEF_SCALE=[[98,'1.00','P'],[94,'1.25','P'],[90,'1.50','P'],[88,'1.75','P'],[85,'2.00','P'],[83,'2.25','P'],[80,'2.50','P'],[78,'2.75','P'],[75,'3.00','P'],[70,'4.00','C'],[0,'5.00','F']].map(([min,gpe,r])=>({min,gpe,r}));
 function norm(c){if(!Array.isArray(c.scale))c.scale=DEF_SCALE.map(x=>({...x}));if(c.bp==null)c.bp=60;if(c.base==null)c.base=50;if(c.target==null)c.target=70;if(c.classTarget==null)c.classTarget=30;c.students=c.students||[];c.tasks=c.tasks||[];return c}
@@ -330,8 +360,13 @@ ROOT.courses.forEach(norm);
 let S=ROOT.courses.find(c=>c.id===ROOT.active)||ROOT.courses[0];ROOT.active=S.id;
 const sortedScale=()=>S.scale.slice().sort((a,b)=>b.min-a.min);
 const REM={P:'PASSED',C:'CONDITIONAL',F:'FAILED'};
-const use=n=>{try{return typeof claude!=='undefined'&&claude.use?claude.use(n):Promise.resolve(null)}catch(e){return Promise.resolve(null)}};
-const uid=()=>Math.random().toString(36).slice(2,9);
+const uid=()=>(self.crypto&&crypto.randomUUID)?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^Math.random()*16>>c/4).toString(16));
+const isU=x=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(x));
+function fixIds(c){if(!isU(c.id))c.id=uid();const m={};
+  c.tasks.forEach(t=>{if(!isU(t.id)){m[t.id]=uid();t.id=m[t.id]}});
+  c.students.forEach(st=>{if(!isU(st.id))st.id=uid();const sc={};for(const [k,v] of Object.entries(st.scores||{}))if(v!==''&&v!=null)sc[m[k]||k]=Number(v);st.scores=sc;st.status=st.status||''});
+  return c}
+ROOT.courses.forEach(fixIds);S=ROOT.courses[0];ROOT.active=S.id;
 
 function tgrade(p){return p>S.bp?75+(p-S.bp)*25/(100-S.bp):S.base+p*(75-S.base)/S.bp}
 function trans(score,t){return tgrade((Number(score)||0)/t.max*100)*t.weight/100}
@@ -434,24 +469,130 @@ function renderInfo(){const c=S.course;
 function renderAll(){renderChips();renderInfo();renderMeta();renderHead();renderRows();renderPerf();renderTasks();renderCourse();renderScale();renderTrans()}
 
 /* ---- saving ---- */
-let dirty=false,art=null;
-function markDirty(v=true){dirty=v;const s=$('status');s.textContent=v?'Unsaved changes':'All changes saved';s.className=v?'dirty':'';
-  try{v?localStorage.setItem(LSK,JSON.stringify({rev:ROOT.rev,state:ROOT})):localStorage.removeItem(LSK)}catch(e){}}
-function changed(){markDirty(true)}
-function buildDoc(){
-  const i=SRC.indexOf(OPEN),j=SRC.indexOf('</'+'script>',i);
-  const json=JSON.stringify(ROOT).replace(/</g,'\\u003c');
-  return SRC.slice(0,i+OPEN.length)+json+SRC.slice(j);
+/* ---- storage: Claude database inside Claude, Supabase on the web ---- */
+const SB_URL='https://cvhujoczeistjijtpuvf.supabase.co',SB_KEY='sb_publishable_dBryxZkgeR1wizbYP2Uveg_AsUdyQep';
+const SB_JS='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js';
+const IN_CLAUDE=typeof claude!=='undefined'&&typeof claude.use==='function';
+const use=n=>{try{return IN_CLAUDE?claude.use(n):Promise.resolve(null)}catch(e){return Promise.resolve(null)}};
+const withTimeout=(pr,ms)=>Promise.race([pr,new Promise((_,r)=>setTimeout(()=>r({code:'timeout'}),ms))]);
+const plain=o=>JSON.parse(JSON.stringify(o));
+const byPos=(a,b)=>(a.position??0)-(b.position??0);
+const loadScript=src=>new Promise((ok,no)=>{const el=document.createElement('script');el.src=src;el.onload=ok;el.onerror=no;document.head.append(el)});
+
+const ClaudeStore={name:'Claude database',
+  async init(){this.db=await use('db');return !!this.db},
+  async load(){const snap=await withTimeout(this.db.collection('courses').get(),10000);
+    if(snap.metadata&&snap.metadata.fromCache&&snap.empty)throw{code:'cache'};
+    return snap.docs.map(d=>plain(d.data())).sort(byPos)},
+  async save(c,pos){await this.db.doc('courses/'+c.id).set({...plain(c),position:pos})},
+  async remove(id){await this.db.doc('courses/'+id).delete()}};
+
+const SupaStore={name:'database',
+  async init(){if(!window.supabase)await withTimeout(loadScript(SB_JS),15000);this.sb=window.supabase.createClient(SB_URL,SB_KEY);return true},
+  async user(){const {data}=await this.sb.auth.getSession();return data.session?data.session.user:null},
+  async load(){
+    const {data,error}=await withTimeout(this.sb.from('courses').select('id,code,title,section,ay,sem,instructor,target,class_target,bp,base,scale,position,tasks(id,name,weight,max,position),students(id,sr,name,status,position,scores(task_id,score))').order('position'),15000);
+    if(error)throw error;
+    return data.map(r=>({id:r.id,position:r.position,
+      course:{code:r.code,title:r.title,section:r.section,ay:r.ay,sem:r.sem,instructor:r.instructor},
+      target:+r.target,classTarget:+r.class_target,bp:+r.bp,base:+r.base,scale:Array.isArray(r.scale)&&r.scale.length?r.scale:undefined,
+      tasks:(r.tasks||[]).sort(byPos).map(t=>({id:t.id,name:t.name,weight:+t.weight,max:+t.max})),
+      students:(r.students||[]).sort(byPos).map(x=>({id:x.id,sr:x.sr,name:x.name,status:x.status||'',scores:Object.fromEntries((x.scores||[]).map(y=>[y.task_id,+y.score]))}))}))},
+  async save(c,pos){const {error}=await this.sb.rpc('save_course',{p:{...plain(c),position:pos}});if(error)throw error},
+  async remove(id){const {error}=await this.sb.from('courses').delete().eq('id',id);if(error)throw error}};
+
+const LocalStore={name:'this browser',
+  async init(){return true},
+  async load(){const d=JSON.parse(localStorage.getItem(LSK)||'null');return (d&&d.state&&d.state.courses)||[]},
+  async save(){},async remove(){},
+  flush(){localStorage.setItem(LSK,JSON.stringify({rev:0,state:{courses:ROOT.courses}}))}};
+
+let store=null,saved=new Map(),dirty=false,saving=false,again=false,timer=null,ready=false;
+const keyOf=(c,i)=>JSON.stringify(c)+'#'+i;
+function setStatus(k){const el=$('status');
+  el.textContent={dirty:'Unsaved changes',saving:'Saving…',saved:`Saved to ${store?store.name:'—'}`,error:'Not saved — click Save to retry',idle:''}[k]||'';
+  el.className=k==='dirty'||k==='error'?'dirty':''}
+function changed(){if(!ready)return;dirty=true;setStatus('dirty');clearTimeout(timer);timer=setTimeout(doSave,1200)}
+async function doSave(){
+  if(!ready||!store)return;if(saving){again=true;return}
+  saving=true;clearTimeout(timer);setStatus('saving');$('saveBtn').disabled=true;
+  try{
+    const ids=new Set();
+    for(const [i,c] of ROOT.courses.entries()){ids.add(c.id);const k=keyOf(c,i);if(saved.get(c.id)!==k){await store.save(c,i);saved.set(c.id,k)}}
+    for(const id of [...saved.keys()])if(!ids.has(id)){await store.remove(id);saved.delete(id)}
+    if(store.flush)store.flush();
+    dirty=false;setStatus('saved');
+  }catch(e){dirty=true;setStatus('error');
+    const code=e&&(e.code||'');
+    toast(code==='quota_exceeded'?'The database is full.':code==='invalid_argument'||code==='42501'?'You do not have permission to save here.':code==='23505'?'Two students in one class share an SR code. Fix it, then save.':'Could not save. Check your connection and click Save.')}
+  saving=false;$('saveBtn').disabled=false;
+  if(again){again=false;doSave()}
 }
-$('saveBtn').addEventListener('click',async()=>{
-  if(!art){try{localStorage.setItem(LSK,JSON.stringify({rev:S.rev,state:S}));dirty=false;$('status').textContent='Saved in this browser';$('status').className=''}catch(e){toast('This browser blocked saving.')}return}
-  $('saveBtn').disabled=true;$('status').textContent='Saving…';
-  const prev=ROOT.rev;ROOT.rev=prev+1;
-  try{await art.publish(buildDoc());try{localStorage.removeItem(LSK)}catch(e){};dirty=false}
-  catch(e){ROOT.rev=prev;markDirty(true);toast(e&&/not_(granted|writer)/.test(e.code||e.message||'')?'You have view-only access to this page.':'Save did not go through — try again.')}
-  $('saveBtn').disabled=false;
+$('saveBtn').addEventListener('click',doSave);
+
+/* ---- gate: loading, sign in ---- */
+function gate(msg,retry){$('gate').hidden=false;$('gMsg').hidden=!msg;$('gMsg').textContent=msg||'';$('gRetry').hidden=!retry;$('authForm').hidden=true;$('pwForm').hidden=true}
+function ungate(){$('gate').hidden=true}
+async function loadData(){
+  ready=false;gate('Loading your classes…');
+  let list;
+  try{list=await store.load()}catch(e){gate('Can’t reach the database right now.',true);return}
+  saved=new Map();let note='';
+  if(list.length){list.forEach((c,i)=>{norm(c);saved.set(c.id,keyOf(c,i))});ROOT={active:'',courses:list};dirty=false}
+  else{let start=null;
+    if(store!==LocalStore){try{const d=JSON.parse(localStorage.getItem(LSK)||'null');const cs=d&&d.state&&d.state.courses;if(cs&&cs.some(c=>(c.students||[]).length))start=cs}catch(e){}}
+    ROOT={active:'',courses:(start||TEMPLATE().courses).map(c=>fixIds(norm(c)))};
+    dirty=!!start;if(start)note='Loaded the classes saved earlier in this browser. Click Save to put them in the database.'}
+  let act='';try{act=localStorage.getItem(LSK+'-active')||''}catch(e){}
+  S=ROOT.courses.find(c=>c.id===act)||ROOT.courses[0];ROOT.active=S.id;
+  ready=true;renderAll();setStatus(dirty?'dirty':'saved');ungate();if(note)toast(note);
+}
+$('gRetry').addEventListener('click',loadData);
+
+let authMode='in';
+function showAuth(msg){gate('');$('gMsg').hidden=true;$('authForm').hidden=false;$('acct').hidden=true;
+  $('authMsg').textContent=msg||'';$('authEmail').focus()}
+function setAuthMode(m){authMode=m;$('authTitle').textContent=m==='in'?'Sign in':'Create an account';
+  $('authBtn').textContent=m==='in'?'Sign in':'Create account';$('authSwitch').textContent=m==='in'?'New here? Create an account':'Have an account? Sign in';
+  $('authPw').autocomplete=m==='in'?'current-password':'new-password';$('forgotBtn').hidden=m!=='in';$('authMsg').textContent=''}
+$('authSwitch').addEventListener('click',()=>setAuthMode(authMode==='in'?'up':'in'));
+$('authForm').addEventListener('submit',async e=>{e.preventDefault();
+  const email=$('authEmail').value.trim(),password=$('authPw').value,sb=SupaStore.sb,msg=$('authMsg');
+  if(!email||password.length<6){msg.textContent='Enter your email and a password of at least 6 characters.';return}
+  $('authBtn').disabled=true;msg.textContent=authMode==='in'?'Signing in…':'Creating your account…';
+  try{
+    const r=authMode==='in'?await sb.auth.signInWithPassword({email,password}):await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});
+    if(r.error)throw r.error;
+    if(!r.data.session){msg.textContent='Check your email and click the confirmation link, then sign in here.';setAuthMode('in');$('authMsg').textContent='Check your email and click the confirmation link, then sign in here.'}
+    else{$('authPw').value='';signedIn(r.data.session.user)}
+  }catch(err){msg.textContent=/invalid login/i.test(err.message||'')?'Wrong email or password.':/not confirmed/i.test(err.message||'')?'Confirm your email first (check your inbox), then sign in.':(err.message||'Could not sign in.')}
+  $('authBtn').disabled=false;
 });
-use('artifact').then(a=>{art=a});
+$('forgotBtn').addEventListener('click',async()=>{const email=$('authEmail').value.trim();
+  if(!email){$('authMsg').textContent='Type your email above first.';return}
+  const {error}=await SupaStore.sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+  $('authMsg').textContent=error?error.message:'If that email has an account, a reset link is on its way.'});
+$('pwForm').addEventListener('submit',async e=>{e.preventDefault();const pw=$('newPw').value;
+  if(pw.length<6){$('pwMsg').textContent='Use at least 6 characters.';return}
+  const {data,error}=await SupaStore.sb.auth.updateUser({password:pw});
+  if(error){$('pwMsg').textContent=error.message;return}
+  $('newPw').value='';signedIn(data.user)});
+function signedIn(u){$('acct').hidden=false;$('acctEmail').textContent=u.email||'';loadData()}
+$('signOut').addEventListener('click',async()=>{
+  if(dirty)await doSave();
+  if(dirty){toast('Your latest changes are not saved yet. Save them before signing out.');return}
+  await SupaStore.sb.auth.signOut();ready=false;saved=new Map();ROOT=TEMPLATE();ROOT.courses.forEach(c=>fixIds(norm(c)));S=ROOT.courses[0];renderAll();setStatus('idle');showAuth('You are signed out.')});
+
+async function boot(){
+  gate('Loading your classes…');
+  if(IN_CLAUDE){store=ClaudeStore;if(!await store.init()){store=LocalStore;toast('The database is not available in this view, so changes are saved in this browser only.')}}
+  else{try{await SupaStore.init();store=SupaStore}catch(e){store=LocalStore;toast('Could not reach the database, so changes are saved in this browser only.')}}
+  if(store!==SupaStore){loadData();return}
+  setAuthMode('in');
+  SupaStore.sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){gate('');$('gMsg').hidden=true;$('pwForm').hidden=false;$('newPw').focus()}});
+  const u=await SupaStore.user();
+  if(u)signedIn(u);else if(!/type=recovery/.test(location.hash))showAuth();
+}
 
 /* ---- toast ---- */
 let tt;function toast(msg,undo){const t=$('toast');t.innerHTML='';const s=document.createElement('span');s.textContent=msg;t.append(s);
@@ -513,6 +654,7 @@ $('csvBtn').addEventListener('click',async()=>{
   const fn=`${S.course.code.replace(/\s/g,'_')}_${S.course.section.trim()}_grades.csv`,blob=new Blob(['\ufeff'+csv],{type:'text/csv'});
   const d=await use('downloads');
   if(d){try{await d.save({filename:fn,data:blob})}catch(e){}return}
+  if(IN_CLAUDE){toast('Download is not available here. Use Copy for Excel instead.');return}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 });
 document.querySelector('.menu').addEventListener('click',e=>{if(e.target.closest('.pop button'))e.currentTarget.open=false});
@@ -545,7 +687,7 @@ $('addScale').addEventListener('click',()=>{const used=new Set(S.scale.map(x=>x.
 $('resetScale').addEventListener('click',()=>{const old=S.scale;S.scale=DEF_SCALE.map(x=>({...x}));renderAll();changed();toast('Grading scale reset.',()=>{S.scale=old;renderAll();changed()})});
 $('bpIn').addEventListener('change',e=>{S.bp=Math.min(99,Math.max(1,Number(e.target.value)||60));renderTrans();renderRows();renderPerf();changed()});
 $('baseIn').addEventListener('change',e=>{S.base=Math.min(74,Math.max(0,Number(e.target.value)||0));renderTrans();renderRows();renderPerf();changed()});
-function switchTo(id){const c=ROOT.courses.find(x=>x.id===id);if(!c)return;S=c;ROOT.active=id;$('q').value='';renderAll()}
+function switchTo(id){const c=ROOT.courses.find(x=>x.id===id);if(!c)return;S=c;ROOT.active=id;try{localStorage.setItem(LSK+'-active',id)}catch(e){}$('q').value='';renderAll()}
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.id==='addCourseBtn'){const f=$('newCourse');f.hidden=false;$('ncTasksL').textContent=`Use the same tasks, weights and grading scale as ${S.course.code}`;$('ncStudL').textContent=`Copy the student list from ${S.course.code} (${S.students.length})`;$('ncMsg').textContent='';$('ncCode').focus();return}
   switchTo(b.dataset.c)});
@@ -587,7 +729,7 @@ function route(){const set=location.hash==='#grading';$('vBook').hidden=set;$('v
 window.addEventListener('hashchange',route);route();
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
 
-renderAll();
+renderAll();boot();
 }
 </script>
 </body>
